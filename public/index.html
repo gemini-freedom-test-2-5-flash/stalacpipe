@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stalacpipe — Cavern Lithophone &amp; Acoustic Ray Studio</title>
+  <link rel="stylesheet" href="./style.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>STALACPIPE</h1>
+          <p class="subtitle">Cavern Lithophone &amp; Acoustic Ray Studio · Inspired by Luray Caverns (1956)</p>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <span class="pill pill-gold" id="climateBadge">12°C · 92% RH · c = 340 m/s</span>
+        <span class="pill" id="activeWavesBadge">Waves: 0 · Rays: 0</span>
+        <span class="pill pill-teal" id="audioStateBadge">Audio: Click to Arm</span>
+      </div>
+      <div class="topbar-actions">
+        <select id="pieceSelect" class="control-select" title="Built-in cavern compositions">
+          <option value="cathedral">Cathedral Arpeggio</option>
+          <option value="nocturne">Luray Nocturne</option>
+          <option value="canon">Limestone Canon</option>
+          <option value="dripstone">Dripstone Polyrhythm</option>
+        </select>
+        <button id="playPieceBtn" class="btn btn-primary">▶ Play Piece</button>
+        <button id="clearWavesBtn" class="btn btn-ghost">Clear Waves</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="map">2D Cavern Map &amp; Rays</button>
+            <button class="mode-tab" data-mode="elevation">Stalactite Cross-Section</button>
+            <button class="mode-tab" data-mode="heatmap">Acoustic Energy Field</button>
+          </div>
+          <div class="stage-hint" id="stageHint">Click any stalactite to strike · Drag the amber Listener mic to shift acoustic delay &amp; panning</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="cavernCanvas" width="860" height="460"></canvas>
+        </div>
+        <div class="ir-bar">
+          <div class="ir-meta">
+            <span class="ir-title">LISTENER IMPULSE RESPONSE &amp; ECHO ARRIVALS</span>
+            <span class="ir-readout" id="irReadout">Last Strike: — · Direct Arrival: — · 1st Wall Echo: —</span>
+          </div>
+          <canvas id="irCanvas" width="840" height="58"></canvas>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <div class="card-head">
+            <h2>Cavern &amp; Mallet Physics</h2>
+            <span class="card-tag">3.5 Acres</span>
+          </div>
+          <div class="field-row">
+            <label for="chamberSelect">Chamber Geometry</label>
+            <select id="chamberSelect" class="control-select">
+              <option value="luray">Luray Grand (3.5 Acres)</option>
+              <option value="dreamlake">Dream Lake Dome</option>
+              <option value="cathedral">Cathedral Vault</option>
+              <option value="grotto">Narrow Travertine Grotto</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="malletSelect">Solenoid Mallet Tip</label>
+            <select id="malletSelect" class="control-select">
+              <option value="rubber">Vulcanized Rubber (Original)</option>
+              <option value="felt">Soft Concert Felt</option>
+              <option value="wood">Seasoned Hardwood</option>
+              <option value="brass">Brass Acoustic Striker</option>
+            </select>
+          </div>
+          <div class="slider-grid">
+            <label class="slider-field">
+              <div class="slider-label"><span>Cavern Reverb (RT60)</span><strong id="reverbVal">3.6 s</strong></div>
+              <input id="reverbSlider" type="range" min="0.6" max="6.5" step="0.1" value="3.6" />
+            </label>
+            <label class="slider-field">
+              <div class="slider-label"><span>Limestone Reflectivity</span><strong id="reflectVal">84%</strong></div>
+              <input id="reflectSlider" type="range" min="0.35" max="0.96" step="0.01" value="0.84" />
+            </label>
+            <label class="slider-field">
+              <div class="slider-label"><span>Tempo (Auto-Play)</span><strong id="tempoVal">96 BPM</strong></div>
+              <input id="tempoSlider" type="range" min="52" max="160" step="1" value="96" />
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label class="check-label">
+              <input id="spatialDelayToggle" type="checkbox" checked />
+              <span>340 m/s Spatial Propagation Delay</span>
+            </label>
+            <label class="check-label">
+              <input id="rayTraceToggle" type="checkbox" checked />
+              <span>Specular Wall Reflections (3 Bounces)</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Stalactite Inspector &amp; Shave-Tuner</h2>
+            <span class="card-tag" id="stalactiteIdTag">#13 · C4</span>
+          </div>
+          <div class="inspector-grid">
+            <div class="stat-box"><span>Pitch</span><strong id="inspNote">C4 (261.6 Hz)</strong></div>
+            <div class="stat-box"><span>Formation</span><strong id="inspDims">1.48 m · 19 cm</strong></div>
+            <div class="stat-box"><span>Listener Dist</span><strong id="inspDist">42.0 m</strong></div>
+            <div class="stat-box"><span>Arrival / Pan</span><strong id="inspDelay">123.5 ms · C</strong></div>
+          </div>
+          <label class="slider-field">
+            <div class="slider-label"><span>Limestone Shave Detune</span><strong id="shaveVal">0 cents</strong></div>
+            <input id="shaveSlider" type="range" min="-50" max="50" step="1" value="0" />
+          </label>
+          <div class="inspector-actions">
+            <button id="strikeSelectedBtn" class="btn btn-secondary btn-sm">Strike Formation</button>
+            <button id="resetTuneBtn" class="btn btn-ghost btn-sm">Reset Tuning</button>
+          </div>
+          <canvas id="modalCanvas" width="310" height="64"></canvas>
+        </section>
+
+        <section class="card presets-card">
+          <div class="card-head">
+            <h2>Saved Cavern Presets</h2>
+            <span class="card-tag" id="presetCountTag">0 saved</span>
+          </div>
+          <div class="preset-save-row">
+            <input id="presetNameInput" type="text" placeholder="e.g. Cathedral Rubber 3.6s" maxlength="48" />
+            <button id="savePresetBtn" class="btn btn-primary btn-sm">Save</button>
+          </div>
+          <div id="presetList" class="preset-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="console-dock">
+      <div class="console-head">
+        <div class="console-title">
+          <span class="brass-dot"></span>
+          <strong>KLANN 37-SOLENOID ORGAN CONSOLE</strong>
+          <span class="console-range">C3 (130.8 Hz) — C6 (1046.5 Hz) · Keys: Z–M, Q–P</span>
+        </div>
+        <div class="console-controls">
+          <label class="check-label">
+            <input id="sustainToggle" type="checkbox" checked />
+            <span>Natural Cavern Sustain</span>
+          </label>
+          <button id="chordArpBtn" class="btn btn-secondary btn-sm">Strike Cavern Chord</button>
+        </div>
+      </div>
+      <div id="keyboard" class="keyboard" aria-label="37-key Stalacpipe organ keyboard"></div>
+    </footer>
+  </div>
+
+  <script src="./pages-shim.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
